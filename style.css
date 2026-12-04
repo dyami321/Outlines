@@ -1,0 +1,1810 @@
+/* custom.css: replaces the whole file */
+
+/* Lettering: Grenze Gotisch (a readable blackletter) for page titles only;
+   Cormorant Garamond for headings; Cormorant SC for small-capital labels
+   and ### units. Needs internet the first time; without it, everything
+   falls back to a serif. */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Cormorant+SC:wght@500;600;700&family=Grenze+Gotisch:wght@400..700&display=swap");
+
+/* ===========================
+   Oxblood & gold, set as a document.
+   The page is organized the way a casebook or treatise is: type and space
+   carry the hierarchy, rules come in two weights, and there is one kind of
+   box, kept for material that is meant to stand apart. Gold sits in the
+   rules and ornaments; headings are set in ivory. No glow, no motion
+   except in answer to what you do (and one rule drawn under a page title).
+   =========================== */
+
+/* ---------- PALETTE ----------
+   Change a value here and it updates everywhere it's used.
+   *-rgb values are for see-through versions: rgba(var(--gold-rgb), 0.5) */
+:root {
+  --night: #0f0a0c;             /* the page: near-black with a wine undertone */
+  --night-rgb: 15, 10, 12;
+  --night-raised: #170e11;      /* menus */
+  --leather: #140c0f;           /* sidebars: one step off the page */
+  --oxblood-rgb: 112, 22, 38;   /* selection rows, column panels */
+  --crimson-rgb: 168, 40, 62;   /* wax seals, selected text */
+  --gold-rgb: 212, 163, 84;     /* rules and ornaments */
+  --gold-bright: #f3cf7a;       /* the page title, [[core]], links under the pointer */
+  --brass-rgb: 184, 137, 63;    /* bullets and list numbers */
+  --ivory: #f6e7cc;             /* headings, column heads, table labels */
+  --ash-rgb: 176, 156, 150;     /* faded ink: properties, strikethrough, references */
+  --highlight-rgb: 255, 196, 0; /* ==highlights== */
+  --bold: #fff2dc;              /* bold text, the brightest ink on the page */
+  --rose: #ec8aa5;              /* bold + italic */
+  --quote-ink: #e0d4c6;         /* block quotations */
+  --cursor: #ffd27a;            /* text cursor */
+
+  /* Page titles only. Set to var(--display) to drop blackletter entirely. */
+  --blackletter: "Grenze Gotisch", "Cormorant Garamond", Georgia, serif;
+  --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --caps: "Cormorant SC", "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+
+  /* The two rule weights. Firm: page title, ## chapters, table edges,
+     linked references. Hairline: between ### units, under table headers,
+     under page properties. */
+  --rule-firm: rgba(212, 163, 84, 0.55);
+  --rule-hair: rgba(212, 163, 84, 0.22);
+
+  /* Indent guides. Ordinary branches get a faint line; the branch under a
+     #### section is a little stronger; the branch under a #, ## or ###
+     heading is gold, so you can see where each unit starts and ends. */
+  --rail: rgba(176, 156, 150, 0.13);
+  --rail-section: rgba(212, 163, 84, 0.2);
+  --rail-unit: rgba(212, 163, 84, 0.36);
+
+  /* Space above and below each block's text, and between blocks. The
+     bullet column moves with these automatically. */
+  --block-pad: 4px;
+  --block-gap: 1px;
+
+  /* Motion: a quick start with a soft landing, and a small overshoot
+     that settles */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Focus mode: how visible other blocks stay while you type.
+     1 turns focus mode off; 0.4 is strong. */
+  --focus-dim: 0.55;
+
+  /* Columns (#columns, #versus): the narrowest a column may get before the
+     row wraps, the space between columns (the gold rule sits in its middle),
+     and an optional panel behind each column: 0 = none, 0.14 = faint */
+  --col-min: 10rem;
+  --col-gap: 24px;
+  --col-panel: 0;
+
+  /* Margin notes (#ui-side): the reading column's width, the margin
+     column's width, and the space between them. The margin opens when the
+     window is at least 1200px wide (see MARGIN NOTES to change that). */
+  --measure: 820px;
+  --margin-w: 15rem;
+  --margin-gap: 2.25rem;
+  --side-ink: #cfc1b4;          /* note text */
+
+  /* #rule panels: strength of the parchment fill behind a rule.
+     0 = edge only, 0.06 = faint, 0.12 = strong */
+  --rule-fill: 0.07;
+
+  /* Tag colors (see ROLE TAGS) */
+  --tint-rule: 222, 206, 180;   /* quiet parchment */
+  --tint-trap: 238, 110, 98;
+  --tint-holding: 64, 196, 164; /* teal: stays distinct from the red trap for red-green colorblind readers */
+  --tint-spot: 120, 190, 228;
+  --tint-exam: 190, 146, 232;
+  --tint-def: 222, 206, 180;    /* same parchment as #rule; a dashed edge tells them apart */
+}
+
+/* Logseq's own colors (dark mode) */
+:root.dark, .dark-theme, :root[data-theme="dark"] {
+  --ls-primary-background-color: #0f0a0c;
+  --ls-secondary-background-color: #170e11;
+  --ls-tertiary-background-color: #1f1216;
+  --ls-quaternary-background-color: #28171c;
+
+  --ls-primary-text-color: #e9ded0;
+  --ls-secondary-text-color: #b9a8a2;
+  --ls-title-text-color: #f6e7cc;
+
+  --ls-link-text-color: #dca883;       /* web links: rose-gold */
+  --ls-link-text-hover-color: #f2c9a6;
+  --ls-active-primary-color: #b23a52;  /* toggles and buttons: crimson */
+  --ls-block-bullet-color: #b8893f;
+  --ls-border-color: #2e1a1f;
+  --ls-guideline-color: #24161a;
+
+  /* Blocks you select with Esc or drag get a warm gold wash */
+  --ls-block-highlight-color: rgba(var(--gold-rgb), 0.12);
+}
+
+/* ---------- THE PAGE ----------
+   One flat color, edge to edge. The sidebars sit one shade off it,
+   divided by a hairline. */
+
+html, body, #root, #app-container, #left-container,
+#main-container, .cp__sidebar-main-layout, #main-content-container {
+  background-color: var(--night) !important;
+}
+#main-content-container {
+  background-image: none !important;
+}
+.cp__sidebar-main-content {
+  background-color: transparent !important;
+}
+
+#left-sidebar,
+#right-sidebar {
+  background: var(--leather) !important;
+}
+#left-sidebar {
+  box-shadow: inset -1px 0 0 rgba(var(--gold-rgb), 0.12);
+}
+#right-sidebar {
+  box-shadow: inset 1px 0 0 rgba(var(--gold-rgb), 0.12);
+}
+.left-sidebar-inner,
+.cp__right-sidebar-inner {
+  background-color: transparent !important;
+}
+
+.cp__header {
+  background-color: rgba(var(--night-rgb), 0.94) !important;
+  border-bottom: 1px solid rgba(var(--gold-rgb), 0.12);
+}
+
+/* Reading progress: a faint gold thread across the top that fills as you
+   scroll. Only switches on where the app supports scroll-linked animation. */
+@keyframes ls-progress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@supports (animation-timeline: scroll()) {
+  #main-content-container::before {
+    content: "";
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 2px;
+    margin-bottom: -2px;
+    z-index: 50;
+    transform: scaleX(0);
+    transform-origin: left;
+    background: linear-gradient(90deg, rgba(var(--gold-rgb), 0.1), rgba(var(--gold-rgb), 0.45));
+    animation: ls-progress linear both;
+    animation-timeline: scroll(self);
+  }
+}
+
+/* ---------- TYPOGRAPHY ---------- */
+
+/* Book serif for the body, monospace for code */
+body, .block-content {
+  font-family: "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, serif;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+}
+
+/* Lining numbers, so citations like § 1332 and 12(b)(6) sit level on the
+   line; no lone words on a last line */
+.block-content {
+  font-variant-numeric: lining-nums proportional-nums;
+  text-wrap: pretty;
+}
+
+code, pre, .CodeMirror {
+  font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+}
+
+.block-content, .ls-block {
+  line-height: 1.65;
+}
+
+.cp__sidebar-main-content {
+  max-width: var(--measure);
+}
+
+/* ---------- THE TITLE PAGE ----------
+   Each page opens with its title in gold blackletter, centered over a gold
+   rule with a lozenge at its heart. The title is the one place gold is
+   used for lettering. Opening a page draws the rule outward from the
+   center, once. */
+@keyframes wp-title-page {
+  from { background-size: 0 18px, 0 1px, 0 1px; }
+}
+
+.ls-page-title {
+  padding: 2rem 0 2.4rem;
+  margin-bottom: 0.75rem;
+  border-bottom: none;
+  text-align: center;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18' viewBox='0 0 120 18'%3E%3Cg fill='%23f3cf7a'%3E%3Cpath fill-rule='evenodd' d='M60 1L69 9L60 17L51 9ZM60 5.5L63.5 9L60 12.5L56.5 9Z'/%3E%3Ccircle cx='41' cy='9' r='2'/%3E%3Ccircle cx='79' cy='9' r='2'/%3E%3Ccircle cx='33' cy='9' r='1.2'/%3E%3Ccircle cx='87' cy='9' r='1.2'/%3E%3C/g%3E%3C/svg%3E")
+      center bottom 2px / 120px 18px no-repeat,
+    linear-gradient(90deg, transparent, var(--rule-firm))
+      right calc(50% + 40px) bottom 10px / calc(50% - 40px) 1px no-repeat,
+    linear-gradient(90deg, var(--rule-firm), transparent)
+      left calc(50% + 40px) bottom 10px / calc(50% - 40px) 1px no-repeat;
+  animation: wp-title-page 1.2s 0.1s var(--ease) both;
+}
+
+h1.title,
+.ls-page-title h1 {
+  justify-content: center;
+  font-family: var(--blackletter);
+  font-weight: 500;
+  font-synthesis: none;
+  font-size: 2.8em;
+  letter-spacing: 0.01em;
+  line-height: 1.12;
+  text-wrap: balance;
+  color: var(--gold-bright) !important;
+  text-shadow: none;
+  filter: none;
+}
+
+/* ---------- HEADINGS ----------
+   One scale, all in ivory, each level set differently so you can tell
+   them apart at a glance:
+     #       part      centered capitals over a short rule with a lozenge
+     ##      chapter   large roman over a firm rule
+     ###     unit      small capitals; a hairline above divides one unit
+                       from the next
+     ####    section   bold roman
+     #####   subsection  italic
+     ######  minor head  small capitals in the quieter ink
+   Space does the grouping: more room above a heading than below it, so
+   each heading belongs to what follows. Headings have no bullet until you
+   point at the line; a folded heading keeps a faint ring so you can see
+   it's folded. */
+
+.ls-block :is(h1, h2, h3, h4, h5, h6) {
+  font-variant-numeric: lining-nums;
+  text-wrap: balance;
+  color: var(--ivory) !important;
+}
+
+/* # part */
+.ls-block h1 {
+  display: block;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 2.3em;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-align: center;
+  margin: 0;
+  padding: 0.1em 0 0.8em;
+  border: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18' viewBox='0 0 120 18'%3E%3Cg fill='%23f3cf7a'%3E%3Cpath fill-rule='evenodd' d='M60 1L69 9L60 17L51 9ZM60 5.5L63.5 9L60 12.5L56.5 9Z'/%3E%3Ccircle cx='41' cy='9' r='2'/%3E%3Ccircle cx='79' cy='9' r='2'/%3E%3Ccircle cx='33' cy='9' r='1.2'/%3E%3Ccircle cx='87' cy='9' r='1.2'/%3E%3C/g%3E%3C/svg%3E")
+      center bottom 2px / 84px 13px no-repeat,
+    linear-gradient(90deg, transparent, var(--rule-firm))
+      right calc(50% + 30px) bottom 8px / 22% 1px no-repeat,
+    linear-gradient(90deg, var(--rule-firm), transparent)
+      left calc(50% + 30px) bottom 8px / 22% 1px no-repeat;
+}
+
+/* ## chapter */
+.ls-block h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.85em;
+  letter-spacing: 0.015em;
+  line-height: 1.2;
+  padding-bottom: 6px;
+  background: linear-gradient(90deg, var(--rule-firm), rgba(var(--gold-rgb), 0.08) 85%) left bottom / 100% 1px no-repeat;
+}
+
+/* ### unit: your capitals become true small capitals, the way books head
+   their chapters. This doesn't depend on how the heading is typed. */
+.ls-block h3 {
+  display: block;
+  font-family: var(--caps);
+  font-weight: 600;
+  font-size: 1.45em;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+}
+
+/* #### section */
+.ls-block h4 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.28em;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+
+/* ##### subsection */
+.ls-block h5 {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.14em;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  color: #ecdfcb !important;
+}
+
+/* ###### minor head */
+.ls-block h6 {
+  font-family: var(--caps);
+  font-weight: 600;
+  font-size: 1.02em;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  color: var(--ls-secondary-text-color) !important;
+}
+
+/* Space above each heading, largest for the largest */
+.ls-block:has(> .block-main-container h1) { margin-top: 2.4rem; }
+.ls-block:has(> .block-main-container h2) { margin-top: 2rem; }
+.ls-block:has(> .block-main-container h3) { margin-top: 1.6rem; }
+.ls-block:has(> .block-main-container h4) { margin-top: 1.1rem; }
+.ls-block:has(> .block-main-container :is(h5, h6)) { margin-top: 0.6rem; }
+
+/* A heading that opens its branch sits close to the heading above it */
+.blocks-list-wrap > .ls-block:first-child:has(> .block-main-container :is(h1, h2, h3, h4, h5, h6)) {
+  margin-top: 0.4rem;
+}
+
+/* Between units: a hairline across the column and room on both sides of
+   it, so each unit opens like a new section of the book */
+.blocks-list-wrap > .ls-block:not(:first-child):has(> .block-main-container h3) {
+  margin-top: 2rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rule-hair);
+}
+
+/* Heading bullets: hidden until you point at the line; a folded heading
+   keeps a faint ring */
+.block-main-container:has(:is(h1, h2, h3, h4, h5, h6)) .bullet-container {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.block-main-container:has(:is(h1, h2, h3, h4, h5, h6)) .bullet-container.bullet-closed {
+  opacity: 0.55;
+}
+.block-main-container:has(:is(h1, h2, h3, h4, h5, h6)):hover .bullet-container {
+  opacity: 1;
+}
+
+/* Links inside headings take the heading's own lettering, with no
+   brackets, and underline only when pointed at */
+.ls-block :is(h1, h2, h3, h4, h5, h6) a.page-ref {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  font: inherit !important;
+  letter-spacing: inherit !important;
+  text-decoration: none !important;
+  background: none !important;
+}
+.ls-block :is(h1, h2, h3, h4, h5, h6) a.page-ref:hover {
+  text-decoration: underline !important;
+  text-decoration-color: var(--rule-firm) !important;
+  text-decoration-thickness: 1px !important;
+}
+.ls-block :is(h1, h2, h3, h4, h5, h6) .bracket {
+  display: none;
+}
+
+/* ---------- TEXT ---------- */
+
+/* Bold: the brightest ink on the page */
+.block-content strong,
+.block-content b {
+  color: var(--bold);
+}
+
+/* Italics (case names and note lead-ins): the body face's own italic */
+.block-content em,
+.block-content i {
+  letter-spacing: 0.01em;
+}
+
+/* Bold + italic together: rose */
+.block-content strong em,
+.block-content em strong,
+.block-content b i,
+.block-content i b {
+  color: var(--rose);
+}
+
+/* <ins> underlines (your AND / WHICH / WHEN) become a fine double rule */
+.block-content ins {
+  text-decoration: underline double rgba(var(--ash-rgb), 0.8);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* Strikethrough: a thin, quiet line */
+.block-content del,
+.block-content s {
+  text-decoration-color: rgba(var(--ash-rgb), 0.75);
+  opacity: 0.6;
+}
+
+/* [[Page references]] read as cross-references: the same ink as the
+   sentence around them, with a fine gold underline, so a sentence full of
+   links still reads as one sentence. They turn gold under the pointer. */
+.block-content .page-reference {
+  color: inherit;
+}
+a.page-ref,
+.page-reference .page-ref {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  border: none;
+  padding: 0;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  filter: none !important;
+  text-shadow: none !important;
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--gold-rgb), 0.5);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.2s var(--ease), text-decoration-color 0.2s var(--ease);
+}
+
+/* Whatever Logseq wraps a link's label in takes the link's color */
+a.page-ref *,
+.page-reference .page-ref * {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+a.page-ref:hover {
+  color: var(--gold-bright) !important;
+  text-decoration-color: var(--gold-bright);
+}
+
+/* ((block references)): quoted marginalia in faded ink */
+.block-ref {
+  background: none !important;
+  border-bottom: 1px dotted rgba(var(--ash-rgb), 0.65);
+  font-style: italic;
+  color: var(--ls-secondary-text-color) !important;
+}
+.block-ref:hover {
+  border-bottom-style: solid;
+  color: var(--ls-primary-text-color) !important;
+}
+
+/* Ordinary #tags: plain text in faded ink, no pill. Role tags keep their
+   pills (see ROLE TAGS). */
+a.tag {
+  color: rgba(var(--ash-rgb), 0.95);
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.88em;
+  letter-spacing: 0.02em;
+  transition: color 0.2s ease;
+}
+a.tag:hover {
+  color: var(--ivory);
+}
+
+/* ---------- THE ONE BOX ----------
+   A thin ruled frame with square corners, no fill and no shadow, and a
+   small-capital label set into its top edge, like a sidebar in a
+   textbook. Only [[core]] blocks and callouts use it. */
+
+/* [[core]]: the block is boxed in gold with "Core" in the frame, and a
+   pointing hand takes the place of its bullet, the mark readers once drew
+   in the margin beside passages that mattered. The [[core]] link itself
+   is hidden, since the frame already says it. The doubled class lets
+   [[core]] outrank a role tag (#rule, #trap...) on the same block. */
+.ls-block .page-reference:has(> a[data-ref="core"]),
+.ls-block a:is(.page-ref, .tag)[data-ref="core"] {
+  display: none !important;
+}
+
+.block-main-container.block-main-container:has(a[data-ref="core"]) .block-content {
+  margin: 14px 0 6px;
+  padding: 12px 16px 9px;
+  border-radius: 2px;
+  background: none;
+  box-shadow: inset 0 0 0 1px rgba(var(--gold-rgb), 0.55);
+  color: var(--bold);
+}
+.block-main-container.block-main-container:has(a[data-ref="core"]) .block-content::before {
+  content: "Core";
+  position: absolute;
+  top: 0;
+  left: 12px;
+  transform: translateY(-50%);
+  padding: 0 6px;
+  font-family: var(--caps);
+  font-weight: 600;
+  font-size: 0.82em;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: var(--gold-bright);
+  background: var(--night);
+  pointer-events: none;
+}
+
+/* The bullet column drops to meet the boxed text: the box's top margin
+   plus its top padding, plus 1px */
+.block-main-container:has(a[data-ref="core"]) > .block-control-wrap {
+  translate: 0 27px;
+}
+
+/* The pointing hand. It leans toward the text when you point at it. */
+.block-main-container:has(a[data-ref="core"]) .bullet-container:not(.as-order-list) .bullet {
+  width: auto !important;
+  height: auto !important;
+  background: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  transform: none !important;
+  transition: translate 0.3s var(--spring);
+}
+.block-main-container:has(a[data-ref="core"]) .bullet-container:not(.as-order-list) .bullet::before {
+  content: "\261E";
+  display: block;
+  font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", serif;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--gold-bright);
+}
+.block-main-container:has(a[data-ref="core"]) .bullet-container:not(.as-order-list):hover .bullet {
+  translate: 2px 0;
+}
+
+/* Callouts (type /Note, /Tip, /Important, /Warning, /Caution, or /Pinned),
+   each recast as a role in a law outline. The frame takes the role's
+   color, and the label names it, so the icon is dropped. */
+.admonitionblock {
+  --call: var(--gold-rgb);
+  --call-label: "Rule";
+  position: relative;
+  margin: 16px 0 10px !important;
+  padding: 14px 18px 10px !important;
+  border: none !important;
+  border-radius: 2px !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--call), 0.5) !important;
+}
+.admonitionblock .admonition-icon {
+  display: none !important;
+}
+.admonitionblock .admonition-icon ~ * {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+.admonitionblock::before {
+  content: var(--call-label);
+  position: absolute;
+  top: 0;
+  left: 12px;
+  transform: translateY(-50%);
+  padding: 0 6px;
+  font-family: var(--caps);
+  font-weight: 600;
+  font-size: 0.82em;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: rgb(var(--call));
+  background: var(--night);
+}
+.admonitionblock.note      { --call: var(--tint-rule);    --call-label: "Rule"; }
+.admonitionblock.tip       { --call: var(--tint-spot);    --call-label: "Spot it"; }
+.admonitionblock.important { --call: var(--tint-holding); --call-label: "Holding"; }
+.admonitionblock.warning   { --call: var(--tint-trap);    --call-label: "Trap"; }
+.admonitionblock.caution   { --call: var(--tint-exam);    --call-label: "Exam"; }
+.admonitionblock.pinned    { --call: var(--gold-rgb);     --call-label: "Core"; }
+
+/* ---------- #Card ----------
+   #Card shrinks to a small square, and on your pages card blocks step
+   back so the rules above them lead. In the review window they show at
+   full strength. */
+.ls-block a:is(.page-ref, .tag)[data-ref="card"] {
+  font-size: 0 !important;
+  text-decoration: none !important;
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+}
+.ls-block a:is(.page-ref, .tag)[data-ref="card"]::before {
+  content: "\25A1";
+  font-size: 11px;
+  font-weight: 400;
+  color: rgba(var(--ash-rgb), 0.8);
+}
+.page-reference:has(> a[data-ref="card"]) .bracket {
+  display: none;
+}
+:where(#main-content-container) .block-main-container:has(a[data-ref="card"]) .block-content {
+  color: var(--ls-secondary-text-color);
+  font-size: 0.94em;
+  line-height: 1.55;
+}
+
+/* ---------- ROLE TAGS ----------
+   Put #rule, #trap, #holding, #spot, #exam, or #def anywhere in a block
+   and the block takes that tag's color as a 3px edge, with the tag itself
+   as a small tinted pill. #def shares #rule's parchment but gets a dashed
+   edge. Your version draws tags as page links rather than tag pills, so
+   these match any link by the page it points to. */
+a[data-ref="rule"],    .block-main-container:has(a[data-ref="rule"])    { --tint: var(--tint-rule); }
+a[data-ref="trap"],    .block-main-container:has(a[data-ref="trap"])    { --tint: var(--tint-trap); }
+a[data-ref="holding"], .block-main-container:has(a[data-ref="holding"]) { --tint: var(--tint-holding); }
+a[data-ref="spot"],    .block-main-container:has(a[data-ref="spot"])    { --tint: var(--tint-spot); }
+a[data-ref="exam"],    .block-main-container:has(a[data-ref="exam"])    { --tint: var(--tint-exam); }
+a[data-ref="def"],     .block-main-container:has(a[data-ref="def"])     { --tint: var(--tint-def); }
+
+.block-main-container:has(a:is([data-ref="rule"], [data-ref="trap"], [data-ref="holding"],
+                                [data-ref="spot"], [data-ref="exam"], [data-ref="def"])) .block-content {
+  box-shadow: inset 3px 0 0 rgba(var(--tint), 0.85);
+  padding-left: 12px;
+}
+
+/* #def: the same parchment as #rule, drawn as a dashed edge so the shape
+   tells them apart */
+.block-main-container:has(a[data-ref="def"]) .block-content {
+  box-shadow: none;
+  background-image: repeating-linear-gradient(180deg, rgba(var(--tint-def), 0.85) 0 5px, transparent 5px 9px);
+  background-size: 3px 100%;
+  background-position: left top;
+  background-repeat: no-repeat;
+}
+
+/* #rule: the rules are the heart of the outline, so each is set off as a
+   panel: a thicker, brighter parchment edge over a faint parchment fill,
+   with a little more room inside. Its name reads in semibold ivory, and
+   quoted rule text inside it keeps full-strength ink. Tune --rule-fill in
+   the PALETTE. ([[core]] still outranks it: a core rule keeps the gold
+   box.) */
+.block-main-container:has(a[data-ref="rule"]) .block-content {
+  margin: 6px 0;
+  padding: 8px 14px 8px 16px;
+  border-radius: 2px;
+  background-color: rgba(var(--tint-rule), var(--rule-fill));
+  box-shadow: inset 4px 0 0 rgba(var(--tint-rule), 0.95);
+}
+.block-main-container:has(a[data-ref="rule"]) .block-content:hover {
+  background-color: rgba(var(--tint-rule), calc(var(--rule-fill) + 0.03));
+}
+.block-main-container:has(a[data-ref="rule"]) .block-title-wrap {
+  font-weight: 600;
+  color: var(--ivory);
+}
+.block-main-container:has(a[data-ref="rule"]) blockquote {
+  color: var(--ls-primary-text-color);
+}
+
+/* The bullet drops to meet the panel's first line: the panel's top margin
+   plus its top padding, plus 1px */
+.block-main-container:has(a[data-ref="rule"]):not(:has(a[data-ref="core"])) > .block-control-wrap {
+  translate: 0 15px;
+}
+
+/* The tag itself: a small tinted pill in lowercase small capitals */
+.ls-block a:is([data-ref="rule"], [data-ref="trap"], [data-ref="holding"],
+               [data-ref="spot"], [data-ref="exam"], [data-ref="def"]) {
+  color: rgb(var(--tint)) !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: rgba(var(--tint), 0.12) !important;
+  filter: none !important;
+  text-shadow: none !important;
+  text-decoration: none !important;
+  border: 1px solid rgba(var(--tint), 0.35) !important;
+  border-radius: 10px;
+  padding: 0 7px !important;
+  font-weight: 600;
+  font-size: 0.85em;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- COLUMNS ----------
+   Two tags lay a block's children out side by side:
+     #columns  each child becomes a column. Columns share the width
+               equally, as many as you have children, and wrap to a new
+               row when they would get narrower than --col-min.
+     #versus   exactly two columns compared head to head, with a small
+               "v." on the rule between them.
+   A gold rule divides the columns, like a printed page. A child with
+   children of its own becomes the column's heading, and its children are
+   the column's body; a child with no children is a plain column of text.
+   Inside a column, nested blocks indent less, so narrow columns keep room
+   for words. Tune --col-min, --col-gap and --col-panel in the PALETTE. */
+
+/* The row */
+.ls-block:has(> .block-main-container a:is([data-ref="columns"], [data-ref="versus"]))
+  > .block-children-container > .block-children > .blocks-list-wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--col-min), 100%), 1fr));
+  column-gap: var(--col-gap);
+  row-gap: 14px;
+  align-items: start;
+}
+.ls-block:has(> .block-main-container a[data-ref="versus"])
+  > .block-children-container > .block-children > .blocks-list-wrap {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* Each column */
+.ls-block:has(> .block-main-container a:is([data-ref="columns"], [data-ref="versus"]))
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block {
+  position: relative;
+  min-width: 0;
+  margin-top: 0;
+  padding: 2px 6px 4px 0;
+  border-radius: 2px;
+  background: rgba(var(--oxblood-rgb), var(--col-panel));
+}
+
+/* The column rule: a gold hairline centered in the gap */
+.ls-block:has(> .block-main-container a:is([data-ref="columns"], [data-ref="versus"]))
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block + .ls-block {
+  margin-left: calc(var(--col-gap) / -2);
+  padding-left: calc(var(--col-gap) / 2);
+  border-left: 1px solid rgba(var(--gold-rgb), 0.2);
+}
+
+/* A column with children of its own: its line becomes the column heading,
+   ivory in the display face over a gold rule that fades right */
+.ls-block:has(> .block-main-container a:is([data-ref="columns"], [data-ref="versus"]))
+  > .block-children-container > .block-children > .blocks-list-wrap
+  > .ls-block:has(> .block-children-container) > .block-main-container .block-content {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.12em;
+  letter-spacing: 0.01em;
+  color: var(--ivory);
+  background: linear-gradient(90deg, rgba(var(--gold-rgb), 0.45), transparent 85%) left bottom / 100% 1px no-repeat;
+}
+
+/* Column bullets stay faint until you point at them */
+.ls-block:has(> .block-main-container a:is([data-ref="columns"], [data-ref="versus"]))
+  > .block-children-container > .block-children > .blocks-list-wrap
+  > .ls-block > .block-main-container .bullet-container {
+  opacity: 0.35;
+  transition: opacity 0.2s ease;
+}
+.ls-block:has(> .block-main-container a:is([data-ref="columns"], [data-ref="versus"]))
+  > .block-children-container > .block-children > .blocks-list-wrap
+  > .ls-block > .block-main-container .bullet-container:hover {
+  opacity: 1;
+}
+
+/* Tighter nesting inside a column */
+.ls-block:has(> .block-main-container a:is([data-ref="columns"], [data-ref="versus"]))
+  > .block-children-container > .block-children > .blocks-list-wrap
+  > .ls-block .block-children-container {
+  margin-left: 14px !important;
+}
+
+/* #versus: a small gold "v." sits on the rule between the two columns */
+.ls-block:has(> .block-main-container a[data-ref="versus"])
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block:nth-child(2)::before {
+  content: "v.";
+  position: absolute;
+  top: 0.35em;
+  left: -1px;
+  transform: translateX(-50%);
+  z-index: 1;
+  padding: 0.15em;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.1em;
+  line-height: 1;
+  color: var(--gold-bright);
+  background: var(--night);
+}
+
+/* The tags themselves: quiet brass labels, with no brackets and no link
+   underline */
+.page-reference:has(> a:is([data-ref="columns"], [data-ref="versus"])) .bracket {
+  display: none;
+}
+.ls-block a:is([data-ref="columns"], [data-ref="versus"]) {
+  color: rgba(var(--brass-rgb), 0.75) !important;
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  text-decoration: none !important;
+  font-size: 0.8em;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- MARGIN NOTES ----------
+   Tag a block #ui-side and it moves into a margin column beside the text,
+   the way a textbook prints notes and figures next to the paragraph they
+   explain. Use it for comments, pictures, or both.
+     - Nest the note under the block it belongs to. It lines up with that
+       block's line, or with the block just above it if other children
+       come first.
+     - Notes never overlap. Two notes near each other stack in the margin,
+       the second below the first. If the notes beside a passage run longer
+       than the passage itself, the text below waits for them, so keep
+       notes short to keep the text close together.
+     - A note's children go into the margin with it, so a picture and its
+       caption can be one note.
+   The margin opens only on pages that have notes, and only in a window at
+   least 1200px wide. In narrower windows, in the right sidebar, inside
+   #columns, and for a note that isn't nested under anything, notes stay in
+   the text as small framed asides. Pointing at a note lights up the line
+   it belongs to; pointing at that line brightens its note. Its bullet
+   appears just left of it when you point at it. The #ui-side tag is
+   hidden; click into the note to see or change it. */
+
+/* The #ui-side tag itself: hidden. Clicking into the note shows its full
+   text, tag included, so you can still edit or remove it. */
+.page-reference:has(> a[data-ref="ui-side"]),
+.ls-block a[data-ref="ui-side"] {
+  display: none !important;
+}
+
+/* Logseq 2.0 also lists a block's tags as chips at the right end of its
+   row (a "#" mark plus the name). A note's tag chips are hidden too. */
+.ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])) :is(.block-tags, .hash-symbol) {
+  display: none !important;
+}
+
+/* A note anywhere: smaller, quieter type; its bullet sits outside it and
+   shows on hover; its own children sit flush, like paragraphs. (A note is
+   found by its tag; the data-refs-self check keeps it in place while you
+   edit it.) */
+.ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])) {
+  margin: 6px 0;
+  padding: 6px 10px 6px 12px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(var(--ash-rgb), 0.28);
+  font-size: 0.88em;
+  line-height: 1.5;
+  color: var(--side-ink);
+  transition: box-shadow 0.2s ease, color 0.2s ease;
+}
+.ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])) .block-content {
+  margin: 0;
+  padding: 1px 0;
+  box-shadow: none;
+  color: inherit;
+  line-height: inherit;
+}
+.ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])) .block-main-container {
+  position: relative;
+}
+.ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])) .block-control-wrap {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 14px);
+  translate: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])) .block-main-container:hover > .block-control-wrap {
+  opacity: 1;
+}
+.ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])) .block-children-container {
+  margin-left: 0 !important;
+}
+.ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])) .block-children-left-border {
+  display: none;
+}
+
+/* Pictures in a note fit the note's width */
+.ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])) :is(img, .asset-container, .resize) {
+  max-width: 100% !important;
+}
+.ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])) img {
+  height: auto !important;
+}
+
+/* Pointing at a line brightens its note (a note right after it, or a note
+   that is its first child) */
+.ls-block:has(> .block-main-container:hover)
+  + .ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])),
+.ls-block:has(> .block-main-container:hover) > .block-children-container > .block-children > .blocks-list-wrap
+  > .ls-block:first-child:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])) {
+  color: var(--ivory);
+  box-shadow: inset 0 0 0 1px rgba(var(--gold-rgb), 0.5);
+}
+
+/* Pointing at a note lights up the line it belongs to */
+.ls-block:has(+ .ls-block:hover > .block-main-container a[data-ref="ui-side"]) > .block-main-container .block-content,
+.ls-block:has(> .block-children-container > .block-children > .blocks-list-wrap
+  > .ls-block:first-child:hover > .block-main-container a[data-ref="ui-side"]) > .block-main-container .block-content {
+  background-color: rgba(var(--gold-rgb), 0.08);
+}
+
+/* The margin column */
+@media (min-width: 1200px) {
+  /* The page widens to make room on the right; the reading column keeps
+     its width */
+  #main-content-container .cp__sidebar-main-content:has(a[data-ref="ui-side"], .ls-block[data-refs-self*='"ui-side"']) {
+    max-width: calc(var(--measure) + var(--margin-gap) + var(--margin-w));
+    padding-right: calc(var(--margin-gap) + var(--margin-w)) !important;
+  }
+
+  /* Logseq 2.0 clips anything that sticks out past the page's blocks;
+     on a page with notes, let the margin show. Both directions have to be
+     opened: if only the sideways one is, the browser turns it into a
+     scrollbar instead. */
+  #main-content-container .ls-page-blocks:has(a[data-ref="ui-side"]) {
+    overflow: visible !important;
+  }
+
+  /* A nested note leaves the text and floats into the margin, marked by a
+     gold hairline on its left. Notes never overlap: each starts below any
+     note above it. The text never waits for them; a long note simply runs
+     on down the margin, and the notes after it start lower. The page as a
+     whole makes room for the last notes, so they don't run into the
+     linked references. */
+  #main-content-container .ls-page-blocks:has(a[data-ref="ui-side"]) {
+    display: flow-root;
+  }
+  /* For notes from different blocks to see each other and stack, the
+     blocks on a page with notes are laid out as plain stacked boxes */
+  /* (Kept low in priority so #columns and #versus still lay out side by
+     side.) */
+  :where(#main-content-container .ls-page-blocks:has(a[data-ref="ui-side"])) :is(.blocks-list-wrap, .block-children, .blocks-list-wrap > .ls-block) {
+    display: block;
+  }
+  #main-content-container .block-children > .blocks-list-wrap
+    > .ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])) {
+    float: right;
+    clear: right;
+    width: var(--margin-w);
+    /* Out to the right by its own width plus the gap, and 10px of space
+       before the next note */
+    margin: 0 calc(-1 * (var(--margin-w) + var(--margin-gap))) 10px 0 !important;
+    padding: 0 0 0 12px;
+    border-radius: 0;
+    box-shadow: inset 1px 0 0 rgba(var(--gold-rgb), 0.35);
+    /* Every note is drawn one line of the text higher than it sits (it's
+       set smaller, hence / 0.88). A note that is its block's first child
+       then starts level with that block; the spacing between notes stays
+       the same. */
+    translate: 0 calc(-1.65em / 0.88 - var(--block-pad) - var(--block-gap));
+  }
+  #main-content-container .block-children > .blocks-list-wrap
+    > .ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])):hover,
+  #main-content-container .ls-block:has(> .block-main-container:hover)
+    + .ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])),
+  #main-content-container .ls-block:has(> .block-main-container:hover) > .block-children-container > .block-children > .blocks-list-wrap
+    > .ls-block:first-child:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])) {
+    box-shadow: inset 1px 0 0 rgba(var(--gold-rgb), 0.8);
+  }
+
+  /* Inside #columns there's no margin to reach, so notes stay framed in
+     the text */
+  #main-content-container .ls-block:has(> .block-main-container a:is([data-ref="columns"], [data-ref="versus"]))
+    .ls-block:is([data-refs-self*='"ui-side"'], :has(> .block-main-container a[data-ref="ui-side"])) {
+    float: none;
+    clear: none;
+    width: auto;
+    margin: 6px 0 !important;
+    padding: 6px 10px 6px 12px;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(var(--ash-rgb), 0.28);
+    translate: none;
+  }
+}
+
+/* ---------- HIGHLIGHTS & SELECTION ---------- */
+
+/* Plain highlights (==text==): highlighter yellow, dimmed so your light text
+   keeps about 6:1 contrast. The last number is the strength; keep it at 0.4
+   or below, or the text starts to wash out. */
+:root.dark mark:not([class]):not([style]),
+.dark-theme mark:not([class]):not([style]) {
+  background: rgba(var(--highlight-rgb), 0.35) !important;
+  color: inherit !important;
+  padding: 0 2px;
+  border-radius: 3px;
+  box-shadow: none;
+  filter: none;
+  text-decoration: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Selected text: crimson */
+:root.dark ::selection,
+.dark-theme ::selection {
+  background-color: rgba(var(--crimson-rgb), 0.55) !important;
+  color: #fff6e6 !important;
+}
+
+/* ---------- PLUGIN HIGHLIGHT COLORS (manuscript pigments) ----------
+   Ten hues, just as far apart, toned from neon to pigment. */
+
+:root.dark, .dark-theme, :root[data-theme="dark"] {
+  /* Background tints: last number is opacity, raise it for stronger color */
+  --mark-red:    rgba(232, 84, 64, 0.40);    /* vermilion */
+  --mark-orange: rgba(236, 140, 44, 0.44);   /* saffron */
+  --mark-yellow: rgba(232, 206, 70, 0.40);   /* orpiment */
+  --mark-green:  rgba(104, 196, 74, 0.40);   /* sap green */
+  --mark-teal:   rgba(32, 164, 136, 0.46);   /* malachite */
+  --mark-sky:    rgba(112, 196, 236, 0.36);  /* azurite */
+  --mark-blue:   rgba(76, 104, 232, 0.48);   /* lapis */
+  --mark-purple: rgba(166, 104, 232, 0.44);  /* tyrian */
+  --mark-pink:   rgba(232, 96, 160, 0.40);   /* rose madder */
+  --mark-gray:   rgba(190, 180, 160, 0.35);  /* ash */
+
+  /* Text colors, bright enough to pop on the dark background */
+  --span-red:    #f27f6c;
+  --span-orange: #f3a35b;
+  --span-yellow: #ecd66c;
+  --span-green:  #a2d483;
+  --span-teal:   #5fcbab;
+  --span-sky:    #9fd6f2;
+  --span-blue:   #8fa3f7;
+  --span-purple: #c59ef2;
+  --span-pink:   #f08fbc;
+  --span-gray:   #c8bfae;
+
+  /* Solid underline in each highlight's color */
+  --mark-decoration-red:    #e8604c;
+  --mark-decoration-orange: #ec8f35;
+  --mark-decoration-yellow: #e6c94a;
+  --mark-decoration-green:  #86c463;
+  --mark-decoration-teal:   #34b591;
+  --mark-decoration-sky:    #79c4ea;
+  --mark-decoration-blue:   #6680f0;
+  --mark-decoration-purple: #ac7ce8;
+  --mark-decoration-pink:   #e66aa6;
+  --mark-decoration-gray:   #beb4a0;
+
+  /* Options */
+  --mark-text-color: #fffaf0;
+  --mark-decoration: underline;
+  --mark-thickness: 2px;
+  --mark-border-radius: 4px;
+}
+
+/* Non-color cues for similar highlights */
+mark[class*="teal"] {
+  text-decoration-color: var(--mark-decoration-teal) !important;
+  text-decoration-style: wavy !important;
+}
+mark[class*="sky"] {
+  text-decoration-color: var(--mark-decoration-sky) !important;
+  text-decoration-style: dotted !important;
+}
+mark[class*="blue"] {
+  text-decoration-style: double !important;
+}
+
+/* Match the spacing of your plain highlights */
+:root.dark mark[class],
+.dark-theme mark[class] {
+  padding: 1px 3px 2px;
+  text-underline-offset: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Keep plugin HTML highlights inline with the text that follows */
+.block-content .raw_html,
+.block-content .raw_html + .is-paragraph {
+  display: inline !important;
+}
+
+/* ---------- BULLETS ----------
+   Small, quiet brass dots. A folded branch shows a hollow ring on a faint
+   disc. Pointing at a bullet brightens it to gold; clicking presses it in
+   before Logseq zooms into the block. */
+
+.bullet-container .bullet {
+  background: rgba(var(--brass-rgb), 0.8) !important;
+  box-shadow: none !important;
+  border-radius: 50%;
+  transition: transform 0.3s var(--spring), background-color 0.2s ease;
+}
+
+.bullet-container.bullet-closed {
+  background-color: rgba(var(--brass-rgb), 0.16) !important;
+}
+.bullet-container.bullet-closed .bullet {
+  background: transparent !important;
+  box-shadow: inset 0 0 0 1.5px rgba(var(--brass-rgb), 0.95) !important;
+}
+
+.bullet-container:not(.bullet-closed):hover .bullet {
+  background: var(--gold-bright) !important;
+}
+.bullet-container:hover .bullet {
+  transform: scale(1.35);
+}
+.bullet-container:active .bullet {
+  transform: scale(0.85);
+}
+
+/* Numbered blocks: no dot behind the number */
+.bullet-container.as-order-list .bullet {
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* ---------- INDENT GUIDES ----------
+   One thin line per branch (clicking it folds the branch). The line under
+   a #, ## or ### heading is gold, so a unit's full extent shows at a
+   glance; under a #### section it's fainter; everywhere else it's barely
+   there. Each branch sets its own color, so a unit's gold doesn't run
+   down into the branches nested inside it. Colors live in the PALETTE. */
+.block-children-container {
+  --this-rail: var(--rail);
+}
+.ls-block:has(> .block-main-container h4) > .block-children-container {
+  --this-rail: var(--rail-section);
+}
+.ls-block:has(> .block-main-container :is(h1, h2, h3)) > .block-children-container {
+  --this-rail: var(--rail-unit);
+}
+
+.block-children-left-border {
+  margin-top: 0;
+  background: none !important;
+  border-left: 1px solid var(--this-rail) !important;
+  transition: border-color 0.2s ease;
+}
+.block-children-left-border:hover {
+  border-left-color: rgba(var(--gold-rgb), 0.75) !important;
+}
+
+/* Children ease in when you unfold a branch, landing softly */
+@keyframes ls-unfold {
+  from { opacity: 0; transform: translateY(-3px); }
+  to   { opacity: 1; transform: none; }
+}
+.block-children-container {
+  animation: ls-unfold 0.34s var(--ease) both;
+}
+
+/* ---------- NUMBERED LISTS ---------- */
+
+/* Hide Logseq's built-in number, keep the bullet's spot */
+.bullet-container.as-order-list .bullet label {
+  display: none;
+}
+
+/* Number sits where the bullet is, in brass, and pushes the text right */
+.bullet-container.as-order-list {
+  width: auto !important;
+  min-width: 16px;
+}
+.bullet-container.as-order-list::after {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+  padding-right: 4px;
+  color: #c9a063;
+  background-color: transparent;
+}
+
+/* Every list of sibling blocks starts its own level-1 count */
+.blocks-list-wrap {
+  counter-reset: n1;
+}
+
+/* ===== Level 1: 1) ===== */
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *) {
+  counter-increment: n1;
+}
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-main-container .as-order-list::after {
+  content: counter(n1) ")";
+}
+
+/* ===== Level 2: 1.1) ===== */
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap {
+  counter-reset: n2;
+}
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list {
+  counter-increment: n2;
+}
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-main-container .as-order-list::after {
+  content: counter(n1) "." counter(n2) ")";
+}
+
+/* ===== Level 3: 1.1.1) ===== */
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap {
+  counter-reset: n3;
+}
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list {
+  counter-increment: n3;
+}
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-main-container .as-order-list::after {
+  content: counter(n1) "." counter(n2) "." counter(n3) ")";
+}
+
+/* ===== Level 4: A) ===== */
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap {
+  counter-reset: n4;
+}
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list {
+  counter-increment: n4;
+}
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-main-container .as-order-list::after {
+  content: counter(n4, upper-alpha) ")";
+}
+
+/* ===== Level 5: a) ===== */
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap {
+  counter-reset: n5;
+}
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list {
+  counter-increment: n5;
+}
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-main-container .as-order-list::after {
+  content: counter(n5, lower-alpha) ")";
+}
+
+/* ===== Level 6: i) ===== */
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap {
+  counter-reset: n6;
+}
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list {
+  counter-increment: n6;
+}
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-main-container .as-order-list::after {
+  content: counter(n6, lower-roman) ")";
+}
+
+/* ===== Level 7+: fall back to Logseq's native label ===== */
+.ls-block.is-order-list:not(.is-order-list > .block-children-container > .block-children > .blocks-list-wrap > *)
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  > .block-children-container > .block-children > .blocks-list-wrap > .ls-block.is-order-list
+  .ls-block.is-order-list .bullet label {
+  display: inline;
+}
+
+/* ---------- BLOCKS ----------
+   No lines between blocks: space separates them. Change --block-pad and
+   --block-gap in the PALETTE to loosen or tighten the page. */
+
+.block-content {
+  position: relative;
+  padding: var(--block-pad) 4px;
+  margin: var(--block-gap) 0;
+  border-radius: 2px;
+  transition: background-color 0.2s ease;
+}
+
+/* The padding pushes each block's text down, so the bullet column (bullet,
+   fold arrow, list number) drops by the same amount to stay level with the
+   first line. If bullets sit a hair off on your screen, change the 1px. */
+.block-main-container > .block-control-wrap {
+  translate: 0 calc(var(--block-pad) + var(--block-gap) + 1px);
+}
+
+/* A faint wash under the pointer, so you can see which block you're on */
+.block-content:hover {
+  background-color: rgba(var(--ash-rgb), 0.04);
+}
+
+/* ---------- EDITING & FOCUS MODE ---------- */
+
+/* The block you're typing in gets a gold edge and a faint wash */
+.block-main-container:has(textarea) .block-content-wrapper,
+.block-main-container:has(textarea) .block-content {
+  background-color: rgba(var(--ash-rgb), 0.05);
+  box-shadow: inset 2px 0 0 rgba(var(--gold-rgb), 0.55);
+  border-radius: 2px;
+}
+.block-main-container textarea {
+  caret-color: var(--cursor);
+}
+
+/* Focus mode: while you type, every other block fades back.
+   Set --focus-dim to 1 in the PALETTE to turn this off. */
+.block-main-container {
+  transition: opacity 0.3s ease;
+}
+body:has(.block-main-container textarea:focus) .block-main-container:not(:has(textarea:focus)) {
+  opacity: var(--focus-dim);
+}
+
+/* Selected blocks (press Esc while editing, or drag across bullets) */
+.ls-block.selected,
+.ls-block.selected > .block-main-container {
+  border-radius: 2px;
+  box-shadow: inset 2px 0 0 rgba(var(--gold-rgb), 0.55);
+}
+
+/* ---------- DIVIDERS ---------- */
+
+/* A block containing only --- becomes a printer's ornament */
+.block-content:has(> hr),
+.block-content-inner:has(hr) {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+hr {
+  border: 0 !important;
+  height: 1.6em;
+  margin: 6px 0 !important;
+  overflow: visible;
+  text-align: center;
+  background: none !important;
+}
+hr::before {
+  content: "\00B7  \2766  \00B7";
+  white-space: pre;
+  font-size: 15px;
+  line-height: 1.6em;
+  letter-spacing: 0.3em;
+  color: rgba(var(--gold-rgb), 0.55);
+}
+
+/* ---------- BLOCK QUOTATIONS ----------
+   Set the way a brief sets them: indented from both sides, a little
+   smaller and tighter, with no bar and no box. The selectors are broad
+   and forceful because your version's default dashed border kept
+   winning. */
+blockquote,
+.ls-block blockquote,
+.block-content blockquote {
+  margin: 6px 2.5em 6px 1.75em !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-style: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  font-style: normal !important;
+  font-size: 0.96em;
+  line-height: 1.55;
+  color: var(--quote-ink);
+  background: none !important;
+  box-shadow: none !important;
+}
+:root body .ls-block .block-content blockquote,
+:root body .ls-block blockquote {
+  border: 0 !important;
+  outline: none !important;
+}
+blockquote::before,
+blockquote::after {
+  content: none !important;
+  display: none !important;
+}
+.block-content:has(> blockquote),
+.block-content-inner:has(> blockquote),
+.block-content-wrapper:has(blockquote) {
+  border: 0 !important;
+  outline: none !important;
+}
+
+blockquote p,
+.block-content blockquote p {
+  margin: 0 !important;
+}
+
+/* Stacked quotes inside one block read as separate paragraphs of one
+   passage */
+blockquote + blockquote {
+  margin-top: 0.5em !important;
+}
+
+/* ---------- EMBEDS ----------
+   {{embed ((block))}} and {{embed [[page]]}} read as excerpts: set off
+   by a single rule on the left, with no tray around them. */
+.embed-block,
+.embed-page {
+  border: none !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: inset 1px 0 0 rgba(var(--ash-rgb), 0.45) !important;
+  padding: 2px 0 2px 16px !important;
+  margin: 4px 0;
+}
+
+/* ---------- TABLES ----------
+   Set in the academic style: a firm rule above and below the table, a
+   hairline under the header row, and no side lines, stripes, corners, or
+   shadows. */
+
+.block-content table {
+  border-collapse: collapse !important;
+  border: none !important;
+  border-top: 1.5px solid var(--rule-firm) !important;
+  border-bottom: 1.5px solid var(--rule-firm) !important;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 6px 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.block-content th,
+.block-content td {
+  border: none !important;
+  padding: 6px 16px 6px 0;
+  background: transparent !important;
+  text-align: left;
+  vertical-align: top;
+}
+.block-content th:last-child,
+.block-content td:last-child {
+  padding-right: 0;
+}
+
+/* Header row: ivory small capitals over a hairline */
+.block-content th {
+  font-family: var(--caps);
+  font-weight: 600;
+  font-size: 1.05em;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+  color: var(--ivory);
+  border-bottom: 1px solid var(--rule-hair) !important;
+}
+
+/* A faint row highlight under the pointer */
+.block-content tbody tr:hover td {
+  background: rgba(var(--ash-rgb), 0.04) !important;
+}
+
+/* Collapse the empty spacer columns your tables carry ("| |") */
+.block-content th:empty,
+.block-content td:empty {
+  padding: 0 !important;
+  width: 0;
+}
+
+/* Row labels (the "Attribute" column) in ivory. The first selector
+   covers tables built to the new spec; the second covers older tables
+   that still start with an empty spacer column. */
+.block-content tbody td:first-child,
+.block-content td:first-child:empty + td {
+  color: var(--ivory);
+  font-weight: 600;
+}
+
+/* Wide tables scroll sideways inside their block instead of overflowing */
+.block-content .table-wrapper,
+.block-content table {
+  max-width: 100%;
+}
+.block-content .table-wrapper {
+  overflow-x: auto;
+}
+
+/* ---------- FLASHCARD CLOZE ----------
+   No CSS hides cloze text. Logseq hides the answer itself during review,
+   so in normal reading view the words stay visible: secondary color,
+   dotted underline in faded ink. */
+.cloze {
+  color: var(--ls-secondary-text-color);
+  border-bottom: 1px dotted rgba(var(--ash-rgb), 0.85);
+  background: none;
+  padding: 0 1px;
+}
+
+.cloze-revealed {
+  color: var(--ls-primary-text-color);
+  border-bottom: 2px solid rgba(var(--ash-rgb), 0.75);
+}
+
+/* ---------- PROPERTIES ----------
+   key:: value lines are a quiet line of small capitals in faded ink, with
+   no card behind them. A page's own properties sit over a hairline. */
+.block-properties,
+.page-properties {
+  font-size: 0.86em;
+  color: var(--ls-secondary-text-color);
+  background: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 2px 0 !important;
+}
+.page-properties {
+  padding-bottom: 8px !important;
+  margin-bottom: 8px;
+  box-shadow: inset 0 -1px 0 var(--rule-hair);
+}
+.block-properties .property-key,
+.page-properties .property-key,
+.page-property-key {
+  font-family: var(--caps);
+  font-weight: 600;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+  color: rgba(var(--ash-rgb), 0.95);
+  background: none !important;
+}
+
+/* ---------- LINKED REFERENCES ---------- */
+
+/* The backlinks section at the bottom of a page reads as an appendix,
+   below a firm rule */
+.references {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  background: none;
+  box-shadow: inset 0 1px 0 var(--rule-firm);
+  opacity: 0.9;
+}
+
+/* ---------- MENUS, POPUPS, SEARCH ---------- */
+
+[data-radix-popper-content-wrapper] > div,
+.ui__dropdown-menu-content,
+.ls-preview-popup,
+.cp__cmdk,
+.ui__modal-panel {
+  background-color: rgba(23, 14, 17, 0.97) !important;
+  border: 1px solid rgba(var(--gold-rgb), 0.18) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Highlighted menu row and search result */
+[role="menuitem"]:hover,
+[role="menuitem"][data-highlighted],
+[role="option"][aria-selected="true"],
+[role="option"][data-selected="true"] {
+  background-color: rgba(var(--oxblood-rgb), 0.55) !important;
+  color: #fff1d6 !important;
+}
+
+/* ---------- SIDEBAR DETAILS ---------- */
+
+#left-sidebar a {
+  transition: color 0.2s ease;
+}
+#left-sidebar a:hover {
+  color: var(--ivory) !important;
+}
+
+/* Right-sidebar panels divided by hairlines rather than boxed */
+#right-sidebar .sidebar-item {
+  border-radius: 0;
+  background: none;
+  box-shadow: inset 0 -1px 0 rgba(var(--gold-rgb), 0.12);
+  margin-bottom: 8px;
+}
+
+/* ---------- CODE ---------- */
+
+pre, .CodeMirror {
+  background-color: rgba(0, 0, 0, 0.28) !important;
+  box-shadow: none;
+  border: 1px solid rgba(var(--gold-rgb), 0.1);
+}
+
+code {
+  background-color: rgba(var(--ash-rgb), 0.1);
+  padding: 1px 5px;
+  box-shadow: none;
+}
+
+pre, code {
+  border-radius: 3px;
+}
+
+/* Keyboard keys: <kbd>Ctrl</kbd> looks like a small flat keycap */
+kbd {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.8em;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(var(--ash-rgb), 0.08);
+  border: 1px solid rgba(var(--gold-rgb), 0.28);
+  border-bottom-width: 2px;
+  color: var(--ls-primary-text-color);
+}
+
+/* ---------- SMALL DETAILS ---------- */
+
+img {
+  border-radius: 2px;
+}
+
+/* Checkboxes outside your notes (settings, dialogs) in crimson */
+input[type="checkbox"] {
+  accent-color: rgb(var(--crimson-rgb));
+}
+
+/* Task boxes in your notes: a brass-rimmed box that, when you finish
+   the task, presses into a round crimson wax seal with a gold tick */
+.ls-block input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 1rem;
+  height: 1rem;
+  border: 1.5px solid rgba(var(--brass-rgb), 0.7);
+  border-radius: 3px;
+  background-color: transparent;
+  background-image: none;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease),
+              border-radius 0.35s var(--ease), transform 0.3s var(--spring);
+}
+.ls-block input[type="checkbox"]::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  background: var(--gold-bright);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  transform: scale(0);
+  transition: transform 0.35s var(--spring);
+}
+.ls-block input[type="checkbox"]:hover {
+  border-color: rgba(var(--gold-rgb), 0.95);
+}
+.ls-block input[type="checkbox"]:active {
+  transform: scale(0.88);
+}
+.ls-block input[type="checkbox"]:checked {
+  border-radius: 50%;
+  border-color: rgb(120, 20, 36);
+  background-color: rgb(var(--crimson-rgb));
+  box-shadow: inset 0 0 0 2px rgba(90, 10, 24, 0.55);
+}
+.ls-block input[type="checkbox"]:checked::before {
+  transform: scale(1);
+}
+
+textarea, input {
+  caret-color: var(--cursor);
+}
+
+.CodeMirror-cursor {
+  border-left-color: var(--cursor) !important;
+}
+
+/* Visible focus ring for keyboard navigation */
+:focus-visible {
+  outline: 2px solid rgba(var(--gold-rgb), 0.65);
+  outline-offset: 2px;
+}
+
+/* Collapse arrows rotate smoothly, with a soft landing */
+.rotating-arrow svg {
+  transition: transform 0.3s var(--ease);
+}
+
+a, .block-control, .bullet-container {
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+/* Slim scrollbars with a brass thumb */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--brass-rgb), 0.35);
+  border-radius: 6px;
+  border: 2px solid var(--night);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--brass-rgb), 0.6);
+}
+
+/* ---------- NARROW WINDOWS ----------
+   When the window is small, nest less deeply and tighten spacing so text
+   is not squeezed into a sliver at the fifth or sixth level. */
+@media (max-width: 760px) {
+  :root {
+    --block-pad: 3px;
+  }
+  .block-children-container {
+    margin-left: 12px !important;
+  }
+  .block-content {
+    padding: var(--block-pad) 2px;
+  }
+  .ls-page-title {
+    padding: 1.4rem 0 2.2rem;
+  }
+  h1.title,
+  .ls-page-title h1 { font-size: 2.2em; }
+  .ls-block h1 { font-size: 1.9em; }
+  .ls-block h2 { font-size: 1.55em; }
+  .ls-block h3 { font-size: 1.3em; }
+  .ls-block h4 { font-size: 1.15em; }
+  blockquote,
+  .ls-block blockquote,
+  .block-content blockquote {
+    margin: 6px 0.75em 6px 1em !important;
+  }
+
+  /* #columns and #versus stack into one column, divided by rules across
+     instead of down */
+  .ls-block:has(> .block-main-container a:is([data-ref="columns"], [data-ref="versus"]))
+    > .block-children-container > .block-children > .blocks-list-wrap {
+    grid-template-columns: 1fr;
+  }
+  .ls-block:has(> .block-main-container a:is([data-ref="columns"], [data-ref="versus"]))
+    > .block-children-container > .block-children > .blocks-list-wrap > .ls-block + .ls-block {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+    padding-top: 8px;
+    border-top: 1px solid rgba(var(--gold-rgb), 0.16);
+  }
+  .ls-block:has(> .block-main-container a[data-ref="versus"])
+    > .block-children-container > .block-children > .blocks-list-wrap > .ls-block:nth-child(2)::before {
+    display: none;
+  }
+}
+
+/* Respect the system's reduced-motion setting: nothing moves */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  #main-content-container::before {
+    display: none;
+  }
+}
